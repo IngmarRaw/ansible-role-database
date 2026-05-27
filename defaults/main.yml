@@ -1,0 +1,16 @@
+---
+database_apt_cache_valid_time: 3600
+
+database_mysql_package: mysql-server
+database_mysql_service_name: mysql
+database_mysql_python_package: python3-pymysql
+
+database_mysql_config_file: /etc/mysql/mysql.conf.d/mysqld.cnf
+database_mysql_bind_address: "0.0.0.0"
+
+database_mysql_login_unix_socket: /var/run/mysqld/mysqld.sock
+
+database_mysql_user_name: default
+database_mysql_user_password: secret
+database_mysql_user_host: "%"
+database_mysql_user_privileges: "*.*:ALL"

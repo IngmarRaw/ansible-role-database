@@ -1,0 +1,40 @@
+---
+- name: Update apt cache
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: "{{ database_apt_cache_valid_time }}"
+
+- name: Installeer MySQL server
+  ansible.builtin.apt:
+    name: "{{ database_mysql_package }}"
+    state: present
+  notify: Restart mysql
+
+- name: Installeer PyMySQL voor Ansible MySQL modules
+  ansible.builtin.apt:
+    name: "{{ database_mysql_python_package }}"
+    state: present
+
+- name: Zorg dat MySQL gestart en enabled is
+  ansible.builtin.service:
+    name: "{{ database_mysql_service_name }}"
+    state: started
+    enabled: true
+
+- name: Configureer MySQL bind-address
+  ansible.builtin.lineinfile:
+    path: "{{ database_mysql_config_file }}"
+    regexp: "^bind-address\\s*="
+    line: "bind-address = {{ database_mysql_bind_address }}"
+  notify: Restart mysql
+
+- name: Maak MySQL gebruiker aan
+  community.mysql.mysql_user:
+    name: "{{ database_mysql_user_name }}"
+    password: "{{ database_mysql_user_password }}"
+    host: "{{ database_mysql_user_host }}"
+    priv: "{{ database_mysql_user_privileges }}"
+    state: present
+    login_unix_socket: "{{ database_mysql_login_unix_socket }}"
+    column_case_sensitive: true
+  notify: Restart mysql
